@@ -19,7 +19,7 @@ input,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);borde
 textarea{min-height:140px;resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(111,138,98,.18)}
 .btn{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;text-decoration:none;font:600 .9rem 'Jost','Noto Sans Khmer',sans-serif;padding:9px 16px;border-radius:99px;color:#fff;background:linear-gradient(135deg,#d4568f,#b13a75)}
-.btn.g{background:linear-gradient(135deg,#7f9a72,#5d7852)}.btn.o{background:#fff;color:var(--deep);border:1.5px solid var(--sage)}.btn.t{background:#2aa3da}.btn.w{background:#25b35a}
+.btn.g{background:linear-gradient(135deg,#7f9a72,#5d7852)}.btn.o{background:#fff;color:var(--deep);border:1.5px solid var(--sage)}.btn.t{background:#2aa3da}.btn.w{background:#25b35a}.btn.m{background:linear-gradient(135deg,#00b2ff,#a334fa 60%,#ff5c87)}
 .btn.sm{padding:6px 12px;font-size:.8rem}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .warn{background:#fff1d6;border:1.5px solid #e9c46a;border-radius:12px;padding:10px 14px;font-size:.88rem;margin-top:10px;display:none}
@@ -90,6 +90,7 @@ function render(){
     '<button class="btn g sm" data-c="'+i+'">📋 Link</button><button class="btn o sm" data-m="'+i+'">💬 Message</button>'+
     '<a class="btn t sm" target="_blank" href="https://t.me/share/url?url='+encodeURIComponent(L)+'&text='+encodeURIComponent(text(g).replace(L,'').trim())+'">Telegram</a>'+
     '<a class="btn w sm" target="_blank" href="https://wa.me/?text='+T+'">WhatsApp</a>'+
+    '<button class="btn m sm" data-ms="'+i+'">Messenger</button>'+
     '<a class="btn sm" href="sms:?&body='+T+'">SMS</a>'+
     '<button class="btn o sm" data-d="'+i+'" style="color:#b3261e;border-color:#b3261e">🗑 Delete</button></td></tr>';}).join('');
 }
@@ -100,6 +101,11 @@ $('clearAll').onclick=()=>{ if(!list.length||!confirm('លុបភ្ញៀវ�
 $('gen').onclick=()=>{ if(!$('base').value.trim()) return alert('សូមបញ្ចូលតំណរបស់ធៀបអញ្ជើញជាមុនសិន · Enter the invitation address first'); render(); };
 const copy=async t=>{ try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();} };
 $('rows').addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.ms!==undefined){ const g=list[b.dataset.ms]; await copy(text(g)); const o=b.textContent; b.textContent='✓ Message copied';
+    setTimeout(()=>b.textContent=o,2500);
+    if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href='fb-messenger://share/?link='+encodeURIComponent(link(g));
+    else window.open('https://www.messenger.com/','_blank');
+    return; }
   if(b.dataset.d!==undefined){ delGuest(+b.dataset.d); return; }
   const t=b.dataset.c!==undefined? link(list[b.dataset.c]) : text(list[b.dataset.m]); await copy(t); const o=b.textContent; b.textContent='✓ Copied'; setTimeout(()=>b.textContent=o,1200); });
 $('copyAll').onclick=async()=>{ await copy(list.map(g=>g.name+'\t'+link(g)).join('\n')); $('copyAll').textContent='✓ Copied'; setTimeout(()=>$('copyAll').textContent='📋 Copy all links',1400); };
